@@ -4,8 +4,6 @@ import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -13,7 +11,6 @@ import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.awt.RenderingHints;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -37,7 +34,7 @@ import javax.swing.UIManager;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.DefaultTableModel;
+import javax.swing.border.Border;
 
 final class VentanaInventarios extends JFrame {
     private static final Color MARINO = new Color(17, 37, 63);
@@ -103,33 +100,11 @@ final class VentanaInventarios extends JFrame {
 
         ButtonGroup grupo = new ButtonGroup();
         for (ModeloInventario modelo : ModeloInventario.values()) {
-            JToggleButton boton = new JToggleButton(modelo.menu) {
-                @Override
-                protected void paintComponent(Graphics graphics) {
-                    Graphics2D g = suave(graphics);
-                    if (isSelected() || getModel().isRollover()) {
-                        g.setColor(MENU_ACTIVO);
-                        g.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
-                    }
-                    if (isSelected()) {
-                        g.setColor(NARANJA);
-                        g.fillRoundRect(0, 9, 4, getHeight() - 18, 4, 4);
-                    }
-                    if (isFocusOwner()) {
-                        g.setColor(new Color(108, 135, 171));
-                        g.drawRoundRect(1, 1, getWidth() - 3, getHeight() - 3, 12, 12);
-                    }
-                    g.dispose();
-                    super.paintComponent(graphics);
-                }
-            };
+            JToggleButton boton = new JToggleButton(modelo.menu);
             boton.setFont(fuente(14, Font.BOLD));
-            boton.setForeground(Color.WHITE);
             boton.setContentAreaFilled(false);
-            boton.setBorderPainted(false);
-            boton.setFocusPainted(false);
+            boton.setOpaque(true);
             boton.setHorizontalAlignment(SwingConstants.LEFT);
-            boton.setBorder(borde(0, 13, 0, 6));
             boton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
             boton.setPreferredSize(new Dimension(190, 44));
             boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -152,6 +127,13 @@ final class VentanaInventarios extends JFrame {
     private void mostrar(ModeloInventario modelo) {
         VistaModelo vista = vistas.get(modelo);
         opciones.get(modelo).setSelected(true);
+        for (JToggleButton opcion : opciones.values()) {
+            opcion.setBackground(opcion.isSelected() ? MENU_ACTIVO : MARINO);
+            opcion.setForeground(opcion.isSelected() ? Color.WHITE : MENU_TEXTO);
+            Color lateral = opcion.isSelected() ? NARANJA : MARINO;
+            opcion.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createMatteBorder(0, 3, 0, 0, lateral), borde(0, 10, 0, 6)));
+        }
         if (desplazamiento.getViewport().getView() != vista) {
             desplazamiento.setViewportView(vista);
             desplazamiento.getViewport().setViewPosition(new Point(0, 0));
@@ -349,8 +331,9 @@ final class VentanaInventarios extends JFrame {
 
         void cargarEjemplo() {
             actualizando = true;
+            String[] ejemplo = modelo.entradasEjemplo();
             for (int i = 0; i < campos.length; i++) {
-                campos[i].setText(modelo.parametros[i].ejemplo);
+                campos[i].setText(ejemplo[i]);
             }
             for (int i = 0; i < minimos.length; i++) {
                 minimos[i].setText(ModeloInventario.MINIMOS_EJEMPLO[i]);
@@ -452,16 +435,11 @@ final class VentanaInventarios extends JFrame {
                 datos[i] = new Object[]{i + 1, rango, ModeloInventario.numero(a.precio),
                         ModeloInventario.numero(a.teorico), ModeloInventario.entero(a.lote), ModeloInventario.numero(a.costo)};
             }
-            JTable tabla = new JTable(new DefaultTableModel(datos, columnas) {
-                @Override
-                public boolean isCellEditable(int fila, int columna) {
-                    return false;
-                }
-            });
+            JTable tabla = new JTable(datos, columnas);
+            tabla.setDefaultEditor(Object.class, null);
             tabla.setFont(fuente(13, Font.PLAIN));
             tabla.setRowHeight(26);
-            tabla.setShowVerticalLines(false);
-            tabla.setShowHorizontalLines(false);
+            tabla.setShowGrid(false);
             tabla.setRowSelectionAllowed(false);
             tabla.getTableHeader().setReorderingAllowed(false);
             tabla.getTableHeader().setResizingAllowed(false);
@@ -521,44 +499,24 @@ final class VentanaInventarios extends JFrame {
     }
 
     private static JPanel tarjeta(int margen, Color fondo, Color linea) {
-        JPanel panel = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics graphics) {
-                Graphics2D g = suave(graphics);
-                g.setColor(fondo);
-                g.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 16, 16);
-                g.setColor(linea);
-                g.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 16, 16);
-                g.dispose();
-                super.paintComponent(graphics);
-            }
-        };
-        panel.setOpaque(false);
-        panel.setBorder(borde(margen, margen, margen, margen));
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        JPanel panel = columna();
+        panel.setOpaque(true);
+        panel.setBackground(fondo);
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(linea), borde(margen, margen, margen, margen)));
         return panel;
     }
 
     private static JButton boton(String titulo, Color fondo, Color texto, Color linea) {
-        JButton boton = new JButton(titulo) {
-            @Override
-            protected void paintComponent(Graphics graphics) {
-                Graphics2D g = suave(graphics);
-                g.setColor(getModel().isPressed() || getModel().isRollover() ? fondo.darker() : fondo);
-                g.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
-                g.setColor(isFocusOwner() ? GraficoInventario.AZUL : linea);
-                g.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
-                g.dispose();
-                super.paintComponent(graphics);
-            }
-        };
+        JButton boton = new JButton(titulo);
         boton.setFont(fuente(13, Font.BOLD));
+        boton.setBackground(fondo);
         boton.setForeground(texto);
         boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         boton.setContentAreaFilled(false);
-        boton.setBorderPainted(false);
-        boton.setFocusPainted(false);
-        boton.setBorder(borde(10, 10, 10, 10));
+        boton.setOpaque(true);
+        boton.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(linea), borde(9, 9, 9, 9)));
         boton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 39));
         return boton;
     }
@@ -596,13 +554,7 @@ final class VentanaInventarios extends JFrame {
         return new Font(Font.SANS_SERIF, estilo, tamanio);
     }
 
-    private static javax.swing.border.Border borde(int arriba, int izquierda, int abajo, int derecha) {
+    private static Border borde(int arriba, int izquierda, int abajo, int derecha) {
         return BorderFactory.createEmptyBorder(arriba, izquierda, abajo, derecha);
-    }
-
-    private static Graphics2D suave(Graphics graphics) {
-        Graphics2D g = (Graphics2D) graphics.create();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        return g;
     }
 }

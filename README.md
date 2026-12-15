@@ -1,6 +1,6 @@
 # Modelos de inventarios · Grupo 5
 
-Aplicación de escritorio para exponer cinco modelos del curso de Modelos y Simulación. Usa Java 11 o superior, Swing para la interfaz y Java2D para los gráficos. Funciona sin dependencias externas.
+Aplicación para exponer cinco modelos del curso de Modelos y Simulación. Puedes usar una ventana Swing con gráficos Java2D o un menú de consola. Ambos modos usan las mismas fórmulas y ejemplos. Requiere Java 11 o superior.
 
 ## Ejecutar
 
@@ -10,13 +10,22 @@ Abre una terminal en la carpeta `inventarios-java` y ejecuta el JAR incluido con
 java -jar Inventarios-Grupo5.jar
 ```
 
-Para abrir con los cinco ejercicios precargados, usa `java -jar Inventarios-Grupo5.jar --demo`.
+Para abrir la ventana con los cinco ejercicios precargados, usa `java -jar Inventarios-Grupo5.jar --demo`.
+
+Para abrir el menú de consola, ejecuta este comando.
+
+```sh
+java -jar Inventarios-Grupo5.jar --consola
+```
+
+Las opciones **1–5** permiten elegir un modelo. La consola solicita los datos uno por uno. Pulsa **Enter** para conservar el valor del ejemplo que aparece entre corchetes. La opción **6** muestra los cinco ejemplos directamente y **0** sale. También puedes ejecutar `java -jar Inventarios-Grupo5.jar --consola --demo` para imprimir los resultados de los cinco y terminar.
 
 Para compilar el código fuente y regenerar el JAR, necesitas un JDK 11 o superior.
 
 ```sh
 javac --release 11 -encoding UTF-8 -sourcepath src -d out/app src/Main.java
 java -cp out/app Main
+java -cp out/app Main --consola
 jar --create --file Inventarios-Grupo5.jar --main-class Main -C out/app .
 ```
 
@@ -33,7 +42,8 @@ En descuentos, la cantidad inicial de cada tramo determina el final del anterior
 
 | Archivo | Responsabilidad |
 | --- | --- |
-| `src/Main.java` | Inicia Swing y recibe la opción `--demo`. |
+| `src/Main.java` | Lee las opciones de arranque y abre el modo elegido. |
+| `src/ConsolaInventarios.java` | Muestra el menú con `Scanner`, solicita los datos e imprime los resultados. |
 | `src/VentanaInventarios.java` | Menú, formularios, validación visible, tarjetas, tabla de descuentos y controles de demostración. |
 | `src/ModeloInventario.java` | Define parámetros, ejemplos y fórmulas visibles. Valida la entrada de texto y prepara los resultados con sus unidades. |
 | `src/CalculosInventario.java` | Implementa las fórmulas numéricas, sin depender de la interfaz. |
@@ -49,13 +59,19 @@ En descuentos, la cantidad inicial de cada tramo determina el final del anterior
 | Descuentos por cantidad | `descuentos()` | `mostrarDescuentos()` |
 | Demanda probabilística | `probabilistico()` | `mostrarProbabilistico()` |
 
-Para la exposición, cada integrante puede tomar un modelo, identificar cuándo se usa, cargar el ejercicio, explicar la ecuación principal y cambiar un parámetro para mostrar su efecto en el gráfico.
+## Cómo explicar el código
+
+1. `Main` abre la ventana o el menú de consola. Los dos reciben los datos del usuario y llaman a `ModeloInventario.calcular()`.
+2. `ModeloInventario` guarda los ejemplos, valida los campos y elige uno de los cinco métodos de `CalculosInventario`.
+3. `CalculosInventario` aplica las fórmulas con operaciones de Java como `Math.sqrt()` y devuelve los resultados. La consola los imprime y Swing los muestra en tarjetas y gráficos.
+
+Para seguir un caso completo, abre `CalculosInventario.leo()`. El método calcula el lote óptimo con `loteLEO()` y lo usa para obtener los pedidos al año, el tiempo entre pedidos y el costo anual. El punto de reorden se obtiene multiplicando la demanda diaria por el plazo de entrega.
 
 ## Pruebas de los ejemplos
 
 El proyecto atribuye los casos a las diapositivas *Modelos de Inventarios* (2017). La comparación utiliza los valores de referencia registrados por el proyecto en [DEMO.txt](DEMO.txt). Las diapositivas no están incluidas en la carpeta.
 
-| Modelo y ejercicio | Indicadores comparados | Referencia del proyecto | Resultado de Swing |
+| Modelo y ejercicio | Indicadores comparados | Referencia del proyecto | Resultado de la aplicación |
 | --- | --- | --- | --- |
 | LEO · Cerveza, diap. 19–23 | Lote, reorden, costo anual | 1,824.28 u. · 832.00 u. · S/ 3,648.56 | 1,824.28 u. · 832.00 u. · S/ 3,648.56 |
 | LEP · Refrescos, diap. 33–34 | Lote, inventario máximo, reorden | 2,596.83 u. · 2,503.05 u. · 520.00 u. | 2,596.83 u. · 2,503.05 u. · 520.00 u. |

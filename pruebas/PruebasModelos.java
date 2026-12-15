@@ -20,7 +20,7 @@ public class PruebasModelos {
     }
 
     private static ModeloInventario.Resultado probar(ModeloInventario modelo, String... esperado) {
-        ModeloInventario.Resultado resultado = calcular(modelo, ejemplo(modelo));
+        ModeloInventario.Resultado resultado = calcular(modelo, modelo.entradasEjemplo());
         List<String> obtenido = new ArrayList<>();
         resultado.principales.forEach(indicador -> obtenido.add(indicador.texto));
         resultado.adicionales.forEach(indicador -> obtenido.add(indicador.texto));
@@ -43,7 +43,7 @@ public class PruebasModelos {
     }
 
     private static void probarEdicionYValidacion() {
-        String[] leo = ejemplo(ModeloInventario.LEO);
+        String[] leo = ModeloInventario.LEO.entradasEjemplo();
         leo[4] = "2,5";
         comparar("Decimal con coma", "1,040.00", calcular(ModeloInventario.LEO, leo).principales.get(1).texto);
         leo[4] = "0";
@@ -57,33 +57,25 @@ public class PruebasModelos {
         leo[0] = "1e308";
         esperarError("rango numérico", () -> calcular(ModeloInventario.LEO, leo));
 
-        String[] lep = ejemplo(ModeloInventario.LEP);
+        String[] lep = ModeloInventario.LEP.entradasEjemplo();
         lep[1] = lep[0];
         esperarError("P > D", () -> calcular(ModeloInventario.LEP, lep));
 
         String[] precios = ModeloInventario.PRECIOS_EJEMPLO.clone();
         precios[4] = "20.5";
         String[] tramos = ModeloInventario.MINIMOS_EJEMPLO.clone();
-        String[] descuento = ejemplo(ModeloInventario.DESCUENTOS);
+        String[] descuento = ModeloInventario.DESCUENTOS.entradasEjemplo();
         comparar("Nuevo tramo ganador", 3, ModeloInventario.DESCUENTOS.calcular(descuento, tramos, precios).mejorTramo);
         tramos[1] = "300.5";
         esperarError("entero", () -> ModeloInventario.DESCUENTOS.calcular(descuento, tramos, precios));
         tramos[1] = "600";
         esperarError("crecientes", () -> ModeloInventario.DESCUENTOS.calcular(descuento, tramos, precios));
 
-        String[] probabilistico = ejemplo(ModeloInventario.PROBABILISTICO);
+        String[] probabilistico = ModeloInventario.PROBABILISTICO.entradasEjemplo();
         probabilistico[1] = "0";
         ModeloInventario.Resultado sinReserva = calcular(ModeloInventario.PROBABILISTICO, probabilistico);
         comparar("Reserva con desviación cero", "0.00", sinReserva.principales.get(1).texto);
         comparar("Reorden sin variación de demanda", "200", sinReserva.principales.get(2).texto);
-    }
-
-    private static String[] ejemplo(ModeloInventario modelo) {
-        String[] entradas = new String[modelo.parametros.length];
-        for (int i = 0; i < entradas.length; i++) {
-            entradas[i] = modelo.parametros[i].ejemplo;
-        }
-        return entradas;
     }
 
     private static ModeloInventario.Resultado calcular(ModeloInventario modelo, String[] entradas) {

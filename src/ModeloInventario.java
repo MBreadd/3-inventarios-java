@@ -68,6 +68,14 @@ enum ModeloInventario {
         this.parametros = parametros;
     }
 
+    String[] entradasEjemplo() {
+        String[] entradas = new String[parametros.length];
+        for (int i = 0; i < entradas.length; i++) {
+            entradas[i] = parametros[i].ejemplo;
+        }
+        return entradas;
+    }
+
     Resultado calcular(String[] entradas, String[] desde, String[] precios) {
         double[] valores = new double[parametros.length];
         for (int i = 0; i < parametros.length; i++) {
@@ -168,7 +176,7 @@ enum ModeloInventario {
                         indicador("Reorden teórico", r.reorden, UNIDADES)), List.of(), -1);
     }
 
-    private static double leerNumero(String entrada, String nombre, boolean admiteCero) {
+    static double leerNumero(String entrada, String nombre, boolean admiteCero) {
         String texto = entrada.trim();
         if (texto.isEmpty()) {
             throw new IllegalArgumentException("Completa el campo «" + nombre + "».");
