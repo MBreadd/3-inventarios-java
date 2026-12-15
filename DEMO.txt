@@ -1,0 +1,40 @@
+
+--- 1. LEO | Cajas de cerveza (pag. 19-23) ---
+Lote economico teorico:                     1,824.28
+Pedidos al anio:                            57.01
+Dias entre pedidos:                         4.39
+Punto de reorden teorico:                   832.00
+Costo anual de ordenar y almacenar:         3,648.56
+
+--- 2. LEP | Refrescos (pag. 33-34) ---
+Lote economico de produccion:               2,596.83
+Inventario maximo:                          2,503.05
+Duracion de la corrida (dias):              0.90
+Corridas al anio:                           10.01
+Dias entre corridas:                        24.97
+Punto de reorden teorico:                   520.00
+
+--- 3. Escasez | Optica (pag. 41) ---
+Lote economico:                             2,678.22
+Escasez maxima:                             11.20
+Inventario maximo disponible:               2,667.02
+Costo anual relevante:                      1,120.15
+
+--- 4. Descuentos | Minimarket (pag. 44) ---
+Precio       LEO teorico    Q valida       Costo anual       
+10.00        1131.37        299            805724.92         
+9.80         1142.86        599            787404.89         
+9.70         1148.73        999            778812.89         
+9.50         1160.76        1161           762756.81         
+9.20         1179.54        5000           742070.00         
+Mejor cantidad por pedido:                  5,000.00
+Costo anual minimo:                         742,070.00
+Pedidos al anio:                            16.00
+
+--- 5. Probabilistico | Pelotas (pag. 51-52) ---
+Use una sola unidad de tiempo: dias, semanas o meses.
+Valores Z: 90%=1.282 | 95%=1.645 | 99%=2.326
+Lote economico teorico:                     263.31
+Stock de seguridad teorico:                 41.13
+Punto de reorden teorico:                   241.13
+Punto de reorden entero recomendado:        242.00
